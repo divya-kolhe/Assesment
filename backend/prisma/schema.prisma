@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  username    String     @unique
+  password    String
+  role        Role
+  employeeId  Int?       @unique       // FIX: Must be unique for 1-1 relation
+  employee    Employee?  @relation(fields: [employeeId], references: [id])
+}
+
+model Employee {
+  id          Int      @id @default(autoincrement())
+  name        String
+  age         Int
+  class       String
+  subjects    String[]
+  attendance  Float
+  flagged     Boolean  @default(false)
+  user        User?    // Reverse side of 1-1
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
